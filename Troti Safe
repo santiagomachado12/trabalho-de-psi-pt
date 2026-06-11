@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segurança na Estrada 🚦</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       VARIÁVEIS GLOBAIS
+       Define as cores principais usadas em toda a página.
+       Alterar aqui muda automaticamente o tema visual.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    :root {
+      --sky: #87CEEB;
+      --green: #5CBF60;
+      --road: #555;
+      --yellow: #FFD93D;
+      --red: #FF6B6B;
+      --orange: #FF9A3C;
+      --white: #FFFFFF;
+      --dark: #2D2D2D;
+      --card-bg: #FFFDF0;
+      --blue: #4A90D9;
+      --purple: #B078D4;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RESET GLOBAL E CORPO DA PÁGINA
+       Remove margens/paddings padrão do browser e define
+       a fonte principal, cor de fundo e scroll horizontal bloqueado.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--sky);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       BOTÃO DE SOM (canto superior direito)
+       Botão circular fixo que liga/desliga os efeitos sonoros.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── SOUND TOGGLE ─── */
+    .sound-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 999;
+      background: rgba(255,255,255,0.92);
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sound-btn:hover { transform: scale(1.12); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       CABEÇALHO (HEADER)
+       Faixa colorida no topo com gradiente laranja/amarelo,
+       título animado, estrelas decorativas e seta de scroll.
+       O ::before cria a transição suave em arco para o fundo azul.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF9A3C 50%, #FFD93D 100%);
+      padding: 30px 20px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 40px;
+      background: var(--sky);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+
+    header h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      color: white;
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+      letter-spacing: 1px;
+      animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    header p {
+      color: rgba(255,255,255,0.93);
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-weight: 700;
+      margin-top: 8px;
+      animation: popIn 0.7s 0.2s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .stars {
+      position: absolute;
+      top: 10px; left: 0; right: 0;
+      display: flex;
+      justify-content: space-around;
+      font-size: 1.4rem;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       INDICADOR DE SCROLL E ANIMAÇÕES GERAIS
+       Seta animada no header que convida o utilizador a descer.
+       @keyframes bounceDown: oscilação vertical da seta.
+       @keyframes popIn: entrada suave com efeito de "salto" elástico.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── SCROLL INDICATOR ─── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255,255,255,0.92);
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.95rem;
+      animation: bounceDown 1.8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scroll-hint span { font-size: 1.4rem; }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.9; }
+      50%       { transform: translateX(-50%) translateY(8px); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7) translateY(-20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       ÁREA PRINCIPAL DE CONTEÚDO
+       Container centrado com largura máxima de 900px
+       que agrupa todas as secções da página.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── SCENE ─── */
+    .scene {
+      width: 100%;
+      max-width: 900px;
+      margin: 40px auto 0;
+      padding: 0 20px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SECÇÃO DO SEMÁFORO
+       Três cartões interativos (vermelho, amarelo, verde) com
+       orbs circulares brilhantes e bordas coloridas.
+       Clicar num cartão dá um pequeno efeito de "pressionar".
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── TRAFFIC LIGHT ─── */
+    .traffic-light-section {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .traffic-light-section h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--dark);
+      margin-bottom: 24px;
+    }
+
+    .lights-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .light-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 200px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      border: 3px solid transparent;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .light-card:nth-child(1) { animation-delay: 0.1s; border-color: var(--red); }
+    .light-card:nth-child(2) { animation-delay: 0.2s; border-color: var(--yellow); }
+    .light-card:nth-child(3) { animation-delay: 0.3s; border-color: var(--green); }
+
+    .light-card:hover { transform: translateY(-8px) scale(1.04); box-shadow: 0 16px 36px rgba(0,0,0,0.15); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .light-orb {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 0 0 6px rgba(0,0,0,0.08);
+    }
+
+    .orb-red    { background: radial-gradient(circle at 35% 35%, #FF9999, #CC0000); box-shadow: 0 0 24px #FF6B6B88; }
+    .orb-yellow { background: radial-gradient(circle at 35% 35%, #FFE97A, #E6B800); box-shadow: 0 0 24px #FFD93D88; }
+    .orb-green  { background: radial-gradient(circle at 35% 35%, #90EE90, #2E8B57); box-shadow: 0 0 24px #5CBF6088; }
+
+    .light-card h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .light-card p { font-size: 0.95rem; color: #555; font-weight: 600; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       GRELHA DE DICAS DE SEGURANÇA
+       6 cartões em grelha responsiva, cada um com uma regra
+       de segurança rodoviária. Borda esquerda colorida distinta
+       por cartão. Efeito hover desliza o cartão para a direita.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── TIPS GRID ─── */
+    .tips-section { margin-bottom: 50px; }
+
+    .tips-section h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--dark);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .tip-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      border-left: 6px solid;
+      transition: transform 0.2s;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .tip-card:hover { transform: translateX(6px); }
+
+    .tip-card:nth-child(1) { border-color: var(--blue);   animation-delay: 0.1s; }
+    .tip-card:nth-child(2) { border-color: var(--red);    animation-delay: 0.15s; }
+    .tip-card:nth-child(3) { border-color: var(--green);  animation-delay: 0.2s; }
+    .tip-card:nth-child(4) { border-color: var(--orange); animation-delay: 0.25s; }
+    .tip-card:nth-child(5) { border-color: var(--purple); animation-delay: 0.3s; }
+    .tip-card:nth-child(6) { border-color: var(--yellow); animation-delay: 0.35s; }
+
+    .tip-icon { font-size: 2.4rem; }
+
+    .tip-card h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.15rem;
+      color: var(--dark);
+    }
+
+    .tip-card p { font-size: 0.92rem; color: #555; font-weight: 600; line-height: 1.5; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       QUIZ DE PERGUNTAS
+       Secção com fundo gradiente roxo/azul. Cada pergunta
+       fica num cartão branco com botões de resposta. Após
+       responder, os botões mudam para verde (certo) ou
+       vermelho (errado) e fica bloqueada a seleção.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── QUIZ ─── */
+    .quiz-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 28px;
+      padding: 36px 28px;
+      margin-bottom: 50px;
+      box-shadow: 0 12px 40px rgba(102,126,234,0.35);
+    }
+
+    .quiz-section h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: white;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .quiz-sub {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-weight: 700;
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+
+    .quiz-card {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .quiz-question {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      color: var(--dark);
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-btn {
+      background: #F0F4FF;
+      border: 2px solid #D0D8FF;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: #E0E8FF;
+      border-color: #667eea;
+      transform: scale(1.02);
+    }
+
+    .quiz-btn.correct  { background: #D4FFDA; border-color: #2E8B57; color: #1A5C34; }
+    .quiz-btn.wrong    { background: #FFD4D4; border-color: #CC0000; color: #880000; }
+    .quiz-btn:disabled { cursor: default; }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      min-height: 28px;
+      transition: opacity 0.3s;
+    }
+
+    .quiz-feedback.ok  { color: #2E8B57; }
+    .quiz-feedback.err { color: #CC0000; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       BARRA DE PONTUAÇÃO DO QUIZ
+       Mostra a pontuação atual (ex: "3 / 5 ⭐") em destaque
+       amarelo. Após terminar, aparece uma mensagem de encorajamento.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── SCORE BAR ─── */
+    .score-bar {
+      text-align: center;
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.6rem;
+      margin-top: 10px;
+      letter-spacing: 1px;
+    }
+
+    .score-fraction {
+      font-size: 2rem;
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 6px 20px;
+      margin-bottom: 8px;
+    }
+
+    .score-fraction .num { color: #FFD93D; }
+    .score-fraction .den { color: rgba(255,255,255,0.75); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       BOTÃO "TENTAR OUTRA VEZ" DO QUIZ
+       Só aparece quando o utilizador responde a todas as perguntas.
+       Reinicia o quiz chamando buildQuiz() via JS.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── QUIZ RESET BTN ─── */
+    .quiz-reset-btn {
+      display: block;
+      margin: 18px auto 0;
+      background: white;
+      color: #764ba2;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 32px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .quiz-reset-btn:hover { transform: scale(1.06); box-shadow: 0 8px 22px rgba(0,0,0,0.18); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       ANIMAÇÃO DA ESTRADA
+       Faixa cinzenta com linhas amarelas a mover-se da direita
+       para a esquerda, simulando uma estrada em movimento.
+       O emoji da trotinete atravessa a estrada de forma contínua.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── ROAD ANIMATION ─── */
+    .road-strip {
+      width: 100%;
+      height: 80px;
+      background: var(--road);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 50px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .road-line {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 6px;
+      width: 60px;
+      background: var(--yellow);
+      border-radius: 4px;
+      animation: roadMove 1.4s linear infinite;
+    }
+
+    .road-line:nth-child(1) { left: 0%;   animation-delay: 0s; }
+    .road-line:nth-child(2) { left: 15%;  animation-delay: -0.28s; }
+    .road-line:nth-child(3) { left: 30%;  animation-delay: -0.56s; }
+    .road-line:nth-child(4) { left: 45%;  animation-delay: -0.84s; }
+    .road-line:nth-child(5) { left: 60%;  animation-delay: -1.12s; }
+    .road-line:nth-child(6) { left: 75%;  animation-delay: -1.40s; }
+    .road-line:nth-child(7) { left: 90%;  animation-delay: -1.68s; }
+
+    @keyframes roadMove {
+      from { transform: translateY(-50%) translateX(0); }
+      to   { transform: translateY(-50%) translateX(-120px); }
+    }
+
+    .road-emoji {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) scaleX(-1);
+      font-size: 2.4rem;
+      animation: scooterDrive 6s linear infinite;
+    }
+
+    @keyframes scooterDrive {
+      from { left: -80px; }
+      to   { left: 110%; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RODAPÉ (FOOTER)
+       Faixa escura no final da página com texto de créditos.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    footer span { color: var(--yellow); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       JOGO "VESTE-TE PARA A TROTINETE" (POINT AND CLICK)
+       Secção com fundo verde claro. O utilizador escolhe 5
+       equipamentos de segurança entre itens corretos e "armadilhas".
+       Os estados visuais são: normal → selecionado (amarelo) →
+       correto (verde ✅) ou errado (vermelho ❌) após confirmar.
+       wrongShake: animação de tremor para seleção inválida.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── POINT AND CLICK ─── */
+    .pnc-section {
+      background: linear-gradient(135deg, #e0f7e9 0%, #b2dfdb 100%);
+      border-radius: 28px;
+      padding: 36px 28px;
+      margin-bottom: 50px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+      border: 3px solid #5CBF60;
+    }
+
+    .pnc-section h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--dark);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .pnc-sub {
+      text-align: center;
+      color: #444;
+      font-weight: 700;
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+
+    .pnc-arena {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      min-height: 200px;
+    }
+
+    .pnc-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 120px;
+      height: 130px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 3rem;
+      font-weight: 800;
+      border: 3px solid transparent;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      transition: transform 0.18s, box-shadow 0.18s, background 0.2s, border-color 0.2s;
+      position: relative;
+      user-select: none;
+      animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .pnc-item span.label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.85rem;
+      color: var(--dark);
+    }
+
+    .pnc-item { background: #FFFDF0; border-color: #ccc; }
+
+    .pnc-item:hover:not(.selected):not(.wrong-flash) {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.18);
+    }
+
+    /* selected = highlighted before confirm */
+    .pnc-item.selected {
+      background: #FFF3CC !important;
+      border-color: #E6B800 !important;
+      transform: scale(0.97);
+    }
+
+    .pnc-item.selected::after {
+      content: "⭐";
+      position: absolute;
+      top: -12px; right: -12px;
+      font-size: 1.3rem;
+    }
+
+    /* after confirm: correct */
+    .pnc-item.pnc-correct {
+      background: #D4FFDA !important;
+      border-color: #2E8B57 !important;
+      cursor: default;
+    }
+
+    .pnc-item.pnc-correct::after {
+      content: "✅";
+      position: absolute;
+      top: -12px; right: -12px;
+      font-size: 1.4rem;
+    }
+
+    /* after confirm: wrong */
+    .pnc-item.pnc-wrong {
+      background: #FFD4D4 !important;
+      border-color: #CC0000 !important;
+      cursor: default;
+    }
+
+    .pnc-item.pnc-wrong::after {
+      content: "❌";
+      position: absolute;
+      top: -12px; right: -12px;
+      font-size: 1.3rem;
+    }
+
+    .pnc-item.wrong-flash {
+      animation: wrongShake 0.45s ease both;
+      background: #FFD4D4 !important;
+      border-color: #CC0000 !important;
+    }
+
+    @keyframes wrongShake {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-8px) rotate(-3deg); }
+      40%  { transform: translateX(8px) rotate(3deg); }
+      60%  { transform: translateX(-5px) rotate(-2deg); }
+      80%  { transform: translateX(5px) rotate(2deg); }
+      100% { transform: translateX(0); }
+    }
+
+    .pnc-status {
+      text-align: center;
+      margin-top: 22px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: #2E8B57;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       BOTÃO "CONFIRMAR" E PAINEL DE RESULTADO DO JOGO
+       O botão fica desativado (opaco) até 5 itens serem
+       selecionados. O painel de resultado aparece com animação
+       popIn após confirmar, mostrando pontuação e mensagem.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ─── PNC CONFIRM BTN ─── */
+    .pnc-confirm-btn {
+      display: block;
+      margin: 22px auto 0;
+      background: linear-gradient(135deg, #5CBF60, #2E8B57);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 40px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(46,139,87,0.35);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .pnc-confirm-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .pnc-confirm-btn:not(:disabled):hover {
+      transform: scale(1.07);
+      box-shadow: 0 10px 26px rgba(46,139,87,0.45);
+    }
+
+    .pnc-win {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #FFD93D, #FF9A3C);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: white;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.15);
+      box-shadow: 0 8px 24px rgba(255,154,60,0.4);
+      animation: popIn 0.6s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .pnc-restart {
+      margin-top: 14px;
+      display: inline-block;
+      background: white;
+      color: var(--dark);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transition: transform 0.2s;
+    }
+
+    .pnc-restart:hover { transform: scale(1.07); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     BOTÃO DE SOM — fixo no canto superior direito.
+     Clicando inicializa o AudioContext e alterna o som.
+═══════════════════════════════════════════════════ -->
+<!-- SOUND TOGGLE -->
+<button class="sound-btn" id="sound-toggle" title="Ligar/desligar som">🔇</button>
+
+<!-- ═══════════════════════════════════════════════════
+     CABEÇALHO — título da página com estrelas decorativas
+     e seta animada a indicar que há mais conteúdo abaixo.
+═══════════════════════════════════════════════════ -->
+<!-- HEADER -->
+<header>
+  <div class="stars">⭐🌟✨⭐🌟✨⭐🌟✨⭐</div>
+  <h1>🚦 Segurança na Estrada!</h1>
+  <div class="scroll-hint">
+    <span>⬇️</span>
+    Descobre mais aqui em baixo!
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     CONTEÚDO PRINCIPAL — engloba todas as secções:
+     estrada, semáforo, dicas, quiz e jogo.
+═══════════════════════════════════════════════════ -->
+<!-- MAIN -->
+<main class="scene">
+
+  <!-- ═══════════════════════════════════════════════════
+       ESTRADA ANIMADA — faixa com linhas amarelas a mover
+       e uma trotinete que atravessa continuamente.
+  ═══════════════════════════════════════════════════ -->
+  <!-- ROAD ANIMATION -->
+  <div class="road-strip">
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-emoji">🛴</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SECÇÃO DO SEMÁFORO — explica o significado de cada
+       cor com cartões interativos clicáveis.
+  ═══════════════════════════════════════════════════ -->
+  <!-- SEMÁFORO -->
+  <section class="traffic-light-section">
+    <h2>🚥 O que significa o semáforo?</h2>
+    <div class="lights-row">
+      <div class="light-card" onclick="this.style.transform='scale(0.95)'; setTimeout(()=>this.style.transform='',200)">
+        <div class="light-orb orb-red">🛑</div>
+        <h3 style="color:#CC0000">VERMELHO</h3>
+        <p>Para! Não podes passar. Espera com calma na berma.</p>
+      </div>
+      <div class="light-card" onclick="this.style.transform='scale(0.95)'; setTimeout(()=>this.style.transform='',200)">
+        <div class="light-orb orb-yellow">⚠️</div>
+        <h3 style="color:#B8860B">AMARELO</h3>
+        <p>Atenção! Prepara-te para parar. Não te apresses!</p>
+      </div>
+      <div class="light-card" onclick="this.style.transform='scale(0.95)'; setTimeout(()=>this.style.transform='',200)">
+        <div class="light-orb orb-green">✅</div>
+        <h3 style="color:#2E8B57">VERDE</h3>
+        <p>Podes atravessar! Mas olha sempre para os dois lados antes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       DICAS DE SEGURANÇA — grelha com 6 regras de ouro
+       (olhar dos dois lados, passadeiras, telemóvel, etc.)
+  ═══════════════════════════════════════════════════ -->
+  <!-- DICAS -->
+  <section class="tips-section">
+    <h2>🌟 Regras de Ouro na Estrada</h2>
+    <div class="tips-grid">
+
+      <div class="tip-card">
+        <div class="tip-icon">👀</div>
+        <h3>Olha para os dois lados</h3>
+        <p>Antes de atravessar a rua, para, olha para a esquerda, depois para a direita e outra vez para a esquerda. Só avança se estiver tudo livre!</p>
+      </div>
+
+      <div class="tip-card">
+        <div class="tip-icon">🦓</div>
+        <h3>Usa as passadeiras</h3>
+        <p>Atravessa sempre nas passadeiras (as riscas brancas no chão). São o teu lugar seguro para cruzar a estrada.</p>
+      </div>
+
+      <div class="tip-card">
+        <div class="tip-icon">🚶‍♂️</div>
+        <h3>Anda no passeio</h3>
+        <p>Caminha sempre no passeio, longe das trotinetes e dos carros. Se não houver passeio, anda de frente para o trânsito.</p>
+      </div>
+
+      <div class="tip-card">
+        <div class="tip-icon">📱</div>
+        <h3>Guarda o telemóvel</h3>
+        <p>Nunca uses o telemóvel quando estás a atravessar a rua. Tens de estar com atenção total ao trânsito!</p>
+      </div>
+
+      <div class="tip-card">
+        <div class="tip-icon">🛴</div>
+        <h3>Capacete sempre!</h3>
+        <p>Quando andas de trotinete, usa sempre capacete e proteções. Protege-te de quedas!</p>
+      </div>
+
+      <div class="tip-card">
+        <div class="tip-icon">🌙</div>
+        <h3>Sê visível à noite</h3>
+        <p>À noite ou com pouca luz, usa roupas claras ou refletoras para que os condutores te vejam bem.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       QUIZ — 5 perguntas de escolha múltipla geradas por JS.
+       Mostra pontuação em tempo real e mensagem final.
+       O botão "Tentar outra vez" só aparece ao terminar.
+  ═══════════════════════════════════════════════════ -->
+  <!-- QUIZ -->
+  <section class="quiz-section">
+    <h2>🧠 Testa os teus conhecimentos!</h2>
+    <p class="quiz-sub">Carrega na resposta certa em cada pergunta 👇</p>
+
+    <div id="quiz-container"></div>
+    <div class="score-bar" id="score-display"></div>
+    <button class="quiz-reset-btn" id="quiz-reset" style="display:none" onclick="resetQuiz()">🔄 Tentar outra vez</button>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       JOGO "VESTE-TE PARA A TROTINETE" — o utilizador
+       escolhe 5 itens de segurança corretos entre 10 opções
+       (5 corretas + 5 armadilhas sorteadas). Os itens são
+       gerados e avaliados pelo JS em startPnc()/confirmPnc().
+  ═══════════════════════════════════════════════════ -->
+  <!-- POINT AND CLICK GAME -->
+  <section class="pnc-section">
+    <h2>🎮 Veste-te para andar de trotinete!</h2>
+    <p class="pnc-sub">Escolhe os 5 equipamentos certos e carrega em <strong>Confirmar</strong>! Cuidado com as armadilhas! 🚨</p>
+
+    <div class="pnc-arena" id="pnc-arena">
+      <!-- items injected by JS -->
+    </div>
+
+    <div class="pnc-status" id="pnc-status">
+      <span id="pnc-selected">0</span> / 5 selecionados
+    </div>
+
+    <button class="pnc-confirm-btn" id="pnc-confirm" disabled onclick="confirmPnc()">✅ Confirmar escolha</button>
+
+    <div class="pnc-win" id="pnc-win" style="display:none">
+      <!-- result injected by JS -->
+      <br><button class="pnc-restart" onclick="startPnc()">🔄 Jogar outra vez</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       SEGUNDA ESTRADA ANIMADA — elemento decorativo de
+       fecho antes do rodapé, com velocidade diferente.
+  ═══════════════════════════════════════════════════ -->
+  <!-- SECOND ROAD -->
+  <div class="road-strip" style="margin-bottom:0">
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-line"></div>
+    <div class="road-emoji" style="animation-duration:5s; animation-delay:-2s">🛴</div>
+  </div>
+
+</main>
+
+<footer>
+</footer>
+
+<script>
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     MOTOR DE SOM (Web Audio API)
+     Cria sons sintéticos sem ficheiros externos:
+     - playAmbient(): ruído de vento/estrada em loop contínuo
+     - scheduleBuzz() + playBuzz(): zumbido de trotinete periódico e aleatório
+     - playBeep(): tom simples para feedback de clique
+     - playCorrect(): sequência ascendente (resposta certa)
+     - playWrong(): sequência descendente (resposta errada)
+     - playWin(): fanfarra de vitória
+     - stopAmbient(): para todos os nós de áudio ativos
+     O botão de som inicializa o AudioContext (necessário por
+     políticas do browser) e alterna entre ligado/desligado.
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  /* ─── SOUND ENGINE ─── */
+  let audioCtx = null;
+  let soundOn = false;
+  let ambientNodes = [];
+
+  function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  /* ── MÚSICA DE FUNDO ANIMADA (chiptune) ──
+     Três camadas em loop sincronizado:
+     1. BATERIA  — kick (grave pulsado) + hihat (ruído curto)
+     2. BAIXO    — onda quadrada a seguir a progressão de acordes
+     3. MELODIA  — onda de triângulo com notas alegres
+     BPM: 138 | Compasso: 4/4 | Loop: 2 compassos (≈ 1.74 s cada) */
+  function playAmbient() {
+    if (!audioCtx || !soundOn) return;
+    stopAmbient();
+
+    const BPM   = 138;
+    const BEAT  = 60 / BPM;          // duração de uma semínima (≈ 0.435 s)
+    const BAR   = BEAT * 4;          // compasso (≈ 1.739 s)
+    const LOOP  = BAR * 2;           // 2 compassos por ciclo
+
+    // Master gain (volume geral do ambiente)
+    const master = audioCtx.createGain();
+    master.gain.value = 0.22;
+    master.connect(audioCtx.destination);
+    ambientNodes.push(master);
+
+    /* ── Helper: nota rápida ── */
+    function note(freq, type, vol, start, dur, target) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(vol,   start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      o.connect(g); g.connect(target);
+      o.start(start); o.stop(start + dur + 0.02);
+    }
+
+    /* ── Helper: kick (sine grave com pitch drop) ── */
+    function kick(start, target) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(160, start);
+      o.frequency.exponentialRampToValueAtTime(40, start + 0.18);
+      g.gain.setValueAtTime(0.9, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+      o.connect(g); g.connect(target);
+      o.start(start); o.stop(start + 0.25);
+    }
+
+    /* ── Helper: hihat (ruído filtrado curto) ── */
+    function hihat(start, vol, target) {
+      const bufSize = audioCtx.sampleRate * 0.05;
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const f = audioCtx.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = 6000;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
+      src.connect(f); f.connect(g); g.connect(target);
+      src.start(start); src.stop(start + 0.06);
+    }
+
+    /* ── Progressão de acordes (raízes em Hz) ──
+       C4 → G3 → A3 → F3  (pop/alegre) */
+    const bassNotes  = [130.81, 98.00, 110.00, 87.31];  // C3 G2 A2 F2
+    const melodyLoop = [
+      523.25, 587.33, 659.25, 698.46,   // C5 D5 E5 F5
+      783.99, 698.46, 659.25, 587.33,   // G5 F5 E5 D5
+      523.25, 659.25, 783.99, 880.00,   // C5 E5 G5 A5
+      698.46, 659.25, 587.33, 523.25    // F5 E5 D5 C5
+    ];
+
+    /* ── Agenda um ciclo completo a partir de `when` ── */
+    function scheduleLoop(when) {
+      if (!soundOn) return;
+
+      // — BATERIA —
+      for (let b = 0; b < 8; b++) {
+        const t = when + b * BEAT;
+        if (b % 2 === 0) kick(t, master);                  // kick nos tempos 1 e 3
+        hihat(t,            0.25, master);                  // hihat em todas as colcheias
+        hihat(t + BEAT / 2, 0.12, master);                 // hihat mais suave no contra-tempo
+      }
+
+      // — BAIXO —
+      for (let c = 0; c < 4; c++) {
+        const t    = when + c * BAR / 2;
+        const freq = bassNotes[c % bassNotes.length];
+        note(freq, 'square', 0.28, t, BEAT * 1.8, master);
+      }
+
+      // — MELODIA —
+      melodyLoop.forEach((freq, i) => {
+        const t = when + i * (LOOP / melodyLoop.length);
+        note(freq, 'triangle', 0.18, t, BEAT * 0.42, master);
+      });
+
+      // Agenda o próximo ciclo
+      const nextLoop = when + LOOP;
+      const delay    = (nextLoop - audioCtx.currentTime) * 1000 - 60;
+      const tid = setTimeout(() => {
+        if (soundOn) scheduleLoop(nextLoop);
+      }, Math.max(0, delay));
+      ambientNodes.push({ stop: () => clearTimeout(tid) });
+    }
+
+    scheduleLoop(audioCtx.currentTime + 0.05);
+  }
+
+  function playBeep(freq = 880, dur = 0.12, vol = 0.2) {
+    if (!audioCtx || !soundOn) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function playCorrect() {
+    if (!audioCtx || !soundOn) return;
+    [523, 659, 784].forEach((f, i) => {
+      setTimeout(() => playBeep(f, 0.18, 0.22), i * 90);
+    });
+  }
+
+  function playWrong() {
+    if (!audioCtx || !soundOn) return;
+    [300, 250].forEach((f, i) => {
+      setTimeout(() => playBeep(f, 0.18, 0.2), i * 120);
+    });
+  }
+
+  function playWin() {
+    if (!audioCtx || !soundOn) return;
+    [523, 587, 659, 784, 1047].forEach((f, i) => {
+      setTimeout(() => playBeep(f, 0.22, 0.25), i * 100);
+    });
+  }
+
+  function stopAmbient() {
+    ambientNodes.forEach(n => { try { n.stop ? n.stop() : null; } catch(e){} });
+    ambientNodes = [];
+  }
+
+  document.getElementById('sound-toggle').addEventListener('click', () => {
+    initAudio();
+    soundOn = !soundOn;
+    document.getElementById('sound-toggle').textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      playAmbient();
+    } else {
+      stopAmbient();
+    }
+  });
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     QUIZ DE PERGUNTAS (lógica)
+     - questions[]: array com 5 perguntas, opções, índice correto e feedback
+     - buildQuiz(): gera os cartões de perguntas dinamicamente no DOM
+     - answer(): processa a resposta, atualiza estilos e score, toca som
+     - updateScore(): mostra "X / 5 ⭐" e mensagem final ao terminar
+     - resetQuiz(): reinicia chamando buildQuiz() novamente
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  /* ─── QUIZ ─── */
+  const questions = [
+    {
+      q: "🚦 O semáforo está VERMELHO. O que deves fazer?",
+      options: ["Parar e esperar que fique verde", "Correr rápido antes dos carros passarem", "Atravessar se não vier nenhum carro"],
+      correct: 0,
+      feedback: "Correto! Vermelho significa PARAR sempre! 🛑"
+    },
+    {
+      q: "🦓 Onde deves atravessar a estrada?",
+      options: ["Em qualquer sítio se olhares bem", "Ao lado dos carros estacionados", "Na passadeira, quando o sinal estiver verde para peões"],
+      correct: 2,
+      feedback: "Ótimo! A passadeira é o lugar mais seguro! 🦓"
+    },
+    {
+      q: "📱 Estás a atravessar a rua e o teu telemóvel toca. O que fazes?",
+      options: ["Respondes enquanto andas", "Paras no passeio e depois respondes", "Ignoras e continuas a andar"],
+      correct: 1,
+      feedback: "Perfeito! Nunca uses o telemóvel enquanto atravessas! 📵"
+    },
+    {
+      q: "🛴 Vais andar de trotinete. O que é OBRIGATÓRIO?",
+      options: ["Óculos de sol bonitos", "Luvas de cor viva", "Capacete e proteções"],
+      correct: 2,
+      feedback: "Excelente! O capacete protege a tua cabeça! 🪖"
+    },
+    {
+      q: "👀 Antes de atravessar a passadeira, para que lado olhas primeiro?",
+      options: ["Para a esquerda, depois para a direita, e outra vez para a esquerda", "Para cima, para ver se há pássaros", "Só para a direita"],
+      correct: 0,
+      feedback: "Muito bem! Olha sempre para os dois lados com atenção! 👀"
+    }
+  ];
+
+  let score = 0;
+  let answered = 0;
+
+  function buildQuiz() {
+    score = 0;
+    answered = 0;
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+    document.getElementById('score-display').innerHTML = '';
+    document.getElementById('quiz-reset').style.display = 'none';
+
+    questions.forEach((q, i) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+      card.id = `q${i}`;
+
+      const qText = document.createElement('div');
+      qText.className = 'quiz-question';
+      qText.textContent = q.q;
+
+      const opts = document.createElement('div');
+      opts.className = 'quiz-options';
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+
+      q.options.forEach((opt, j) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-btn';
+        btn.textContent = opt;
+        btn.onclick = () => answer(i, j, btn, opts, feedback);
+        opts.appendChild(btn);
+      });
+
+      card.appendChild(qText);
+      card.appendChild(opts);
+      card.appendChild(feedback);
+      container.appendChild(card);
+    });
+
+    updateScore();
+  }
+
+  function answer(qi, chosen, btn, opts, feedback) {
+    const q = questions[qi];
+    const allBtns = opts.querySelectorAll('.quiz-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    if (chosen === q.correct) {
+      btn.classList.add('correct');
+      feedback.className = 'quiz-feedback ok';
+      feedback.textContent = '✅ ' + q.feedback;
+      score++;
+      playCorrect();
+    } else {
+      btn.classList.add('wrong');
+      allBtns[q.correct].classList.add('correct');
+      feedback.className = 'quiz-feedback err';
+      feedback.textContent = '❌ Não foi dessa vez! A resposta certa está a verde.';
+      playWrong();
+    }
+
+    answered++;
+    updateScore();
+  }
+
+  function updateScore() {
+    const disp = document.getElementById('score-display');
+    if (answered === 0) {
+      disp.innerHTML = '';
+      return;
+    }
+
+    // Always show X/5
+    disp.innerHTML = `<div class="score-fraction"><span class="num">${score}</span><span class="den"> / ${questions.length}</span> ⭐</div>`;
+
+    if (answered === questions.length) {
+      const pct = Math.round((score / questions.length) * 100);
+      let msg = pct === 100 ? '🏆 Perfeito! És um campeão da segurança!' :
+                pct >= 60  ? '🎉 Muito bem! Continua a aprender!' :
+                             '💪 Não desistas! Lê as dicas e tenta outra vez!';
+      disp.innerHTML += `<div style="font-size:1.1rem;margin-top:8px;color:rgba(255,255,255,0.95)">${msg}</div>`;
+      document.getElementById('quiz-reset').style.display = 'block';
+      if (pct === 100) playWin();
+    }
+  }
+
+  function resetQuiz() {
+    buildQuiz();
+  }
+
+  buildQuiz();
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     JOGO "VESTE-TE PARA A TROTINETE" (lógica)
+     - PNC_SAFE[]: 5 equipamentos corretos (capacete, luvas, etc.)
+     - PNC_TRAPS[]: 7 itens errados (pizza, balão, etc.) — 5 sorteados por jogo
+     - shuffle(): baralhador de arrays com Math.random()
+     - startPnc(): reinicia o jogo, gera e mistura os itens no DOM
+     - confirmPnc(): avalia as escolhas, pinta corretos/errados e mostra resultado
+     - pncSelected: Set com os IDs dos itens atualmente selecionados
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  /* ─── POINT AND CLICK GAME ─── */
+  const PNC_SAFE = [
+    { emoji: "🪖", label: "Capacete",    id: "capacete" },
+    { emoji: "🧤", label: "Luva",        id: "luva" },
+    { emoji: "🛡️", label: "Cotoveleira", id: "cotoveleira" },
+    { emoji: "🦵", label: "Joelheira",   id: "joelheira" },
+    { emoji: "👟", label: "Sapatilhas",  id: "tenis" },
+  ];
+
+  const PNC_TRAPS = [
+    { emoji: "🍕", label: "Pizza",         id: "t1" },
+    { emoji: "🎈", label: "Balão",         id: "t2" },
+    { emoji: "🕶️", label: "Óculos",        id: "t3" },
+    { emoji: "🎒", label: "Mochila",       id: "t4" },
+    { emoji: "🩴", label: "Chinelos",      id: "t5" },
+    { emoji: "🎮", label: "Consola",       id: "t6" },
+    { emoji: "🌂", label: "Guarda-chuva",  id: "t7" },
+  ];
+
+  let pncSelected = new Set();
+  let pncConfirmed = false;
+  let pncAllItems = [];
+
+  function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+  }
+
+  function startPnc() {
+    pncSelected = new Set();
+    pncConfirmed = false;
+    document.getElementById('pnc-selected').textContent = '0';
+    document.getElementById('pnc-status').style.color = '#2E8B57';
+    document.getElementById('pnc-win').style.display = 'none';
+    document.getElementById('pnc-confirm').disabled = true;
+    document.getElementById('pnc-confirm').style.display = 'block';
+
+    const arena = document.getElementById('pnc-arena');
+    arena.innerHTML = '';
+
+    const trapsToShow = shuffle(PNC_TRAPS).slice(0, 5);
+    pncAllItems = shuffle([...PNC_SAFE, ...trapsToShow]);
+
+    pncAllItems.forEach((item, idx) => {
+      const isSafe = PNC_SAFE.some(s => s.id === item.id);
+      const div = document.createElement('div');
+      div.className = 'pnc-item';
+      div.style.animationDelay = `${idx * 0.06}s`;
+      div.innerHTML = `${item.emoji}<span class="label">${item.label}</span>`;
+      div.dataset.id = item.id;
+      div.dataset.safe = isSafe ? '1' : '0';
+
+      div.addEventListener('click', () => {
+        if (pncConfirmed) return;
+
+        if (pncSelected.has(item.id)) {
+          // deselect
+          pncSelected.delete(item.id);
+          div.classList.remove('selected');
+          playBeep(400, 0.1, 0.12);
+        } else {
+          if (pncSelected.size >= 5) {
+            // shake to indicate limit reached
+            div.classList.add('wrong-flash');
+            setTimeout(() => div.classList.remove('wrong-flash'), 500);
+            playWrong();
+            return;
+          }
+          pncSelected.add(item.id);
+          div.classList.add('selected');
+          playBeep(660, 0.1, 0.15);
+        }
+
+        const count = pncSelected.size;
+        document.getElementById('pnc-selected').textContent = count;
+        document.getElementById('pnc-confirm').disabled = count !== 5;
+      });
+
+      arena.appendChild(div);
+    });
+  }
+
+  function confirmPnc() {
+    if (pncConfirmed || pncSelected.size !== 5) return;
+    pncConfirmed = true;
+    document.getElementById('pnc-confirm').style.display = 'none';
+
+    let correct = 0;
+
+    document.querySelectorAll('.pnc-item').forEach(div => {
+      const id = div.dataset.id;
+      const isSafe = div.dataset.safe === '1';
+      const wasSelected = pncSelected.has(id);
+
+      // Remove selected styling
+      div.classList.remove('selected');
+
+      if (wasSelected) {
+        if (isSafe) {
+          div.classList.add('pnc-correct');
+          correct++;
+        } else {
+          div.classList.add('pnc-wrong');
+        }
+      }
+    });
+
+    // Show result
+    const winEl = document.getElementById('pnc-win');
+    const allCorrect = correct === PNC_SAFE.length;
+    let msg, emoji;
+
+    if (correct === 5) {
+      msg = 'Parabéns! Estás completamente equipado e pronto para andar com segurança!';
+      emoji = '🏆';
+      playWin();
+    } else if (correct >= 3) {
+      msg = `Acertaste ${correct} de 5! Quase lá, tenta outra vez para acertar em todos!`;
+      emoji = '🎯';
+      playCorrect();
+    } else {
+      msg = `Acertaste ${correct} de 5. Lê as dicas e tenta outra vez — consegues!`;
+      emoji = '💪';
+      playWrong();
+    }
+
+    winEl.innerHTML = `${emoji} ${msg} (${correct}/5 corretos)<br><button class="pnc-restart" onclick="startPnc()">🔄 Jogar outra vez</button>`;
+    winEl.style.display = 'block';
+    winEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  startPnc();
+</script>
+</body>
+</html>
